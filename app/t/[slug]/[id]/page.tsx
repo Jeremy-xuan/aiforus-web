@@ -5,10 +5,11 @@ import LineTag from "@/components/LineTag";
 import PostTools from "@/components/PostTools";
 import ReplyBox from "@/components/ReplyBox";
 import Shell from "@/components/Shell";
+import TopicSide, { prepareMainHtml } from "@/components/TopicSide";
 import { FORUM_URL } from "@/lib/config";
 import { categories, chrome } from "@/lib/data";
 import { avatarUrl, forum, ForumError, rewriteCooked } from "@/lib/discourse";
-import { md, readMinutes, relTime } from "@/lib/format";
+import { md, readMinutesFromHtml, relTime } from "@/lib/format";
 import type { Post, TopicDetail } from "@/lib/types";
 
 type Params = Promise<{ slug: string; id: string }>;
@@ -68,6 +69,10 @@ export default async function TopicPage({ params }: { params: Params }) {
   const cat = cats.get(t.category_id);
   const line = cat?.line;
   const [first, ...replies] = t.post_stream.posts;
+  // 阅读时间按主帖 + 已加载回复的实际正文估算（Discourse 的 word_count 对中文偏低，不再使用）
+  const readMins = readMinutesFromHtml(...t.post_stream.posts.map((p) => p.cooked));
+  // 主帖先做 Discourse 链接改写，再给 h2/h3 注入 sec-N 并生成目录
+  const mainHtml = prepareMainHtml(first ? rewriteCooked(first.cooked) : "");
   const isSoftware = line?.slug === "ruanjian";
   const versions = isSoftware ? versionsOf(t.post_stream.posts).reverse() : [];
   const latest = versions[0];
@@ -76,7 +81,7 @@ export default async function TopicPage({ params }: { params: Params }) {
   return (
     <Shell user={user} unread={unread} active="none">
       <div className="cols">
-        <article className="col-main" style={{ maxWidth: 760 }}>
+        <article className="col-main topic-main" id="topic-top" style={{ maxWidth: 760 }}>
           <div className="card-meta">
             <Link href="/" className="u">首页</Link>
             <span>/</span>
@@ -89,7 +94,7 @@ export default async function TopicPage({ params }: { params: Params }) {
               <Avatar p={first} size={28} />
               <Link href={`/u/${first.username}`} className="u" style={{ color: "var(--ink)" }}>@{first.username}</Link>
               <span>· {md(first.created_at)}</span>
-              {t.word_count ? <span>· 阅读约 {readMinutes(t.word_count)} 分钟</span> : null}
+              {readMins > 0 ? <span>· 阅读约 {readMins} 分钟</span> : null}
               {t.views ? <span>· {t.views} 次浏览</span> : null}
             </div>
           )}
@@ -110,7 +115,7 @@ export default async function TopicPage({ params }: { params: Params }) {
             </section>
           )}
 
-          {first && <div className="prose" dangerouslySetInnerHTML={{ __html: rewriteCooked(first.cooked) }} />}
+          {first && <div className="prose" dangerouslySetInnerHTML={{ __html: mainHtml.html }} />}
           {first && <Tools p={first} topicId={t.id} loggedIn={!!user} />}
 
           {isSoftware && versions.length > 1 && (
@@ -158,6 +163,9 @@ export default async function TopicPage({ params }: { params: Params }) {
             {user && <ReplyBox topicId={t.id} />}
           </section>
         </article>
+        <aside className="col-side topic-side" aria-label="帖子侧栏">
+          <TopicSide topic={t} first={first} cat={cat} headings={mainHtml.headings} />
+        </aside>
       </div>
     </Shell>
   );

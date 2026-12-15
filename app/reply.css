@@ -1,0 +1,111 @@
+/* 简化回复框与红心点赞按钮 */
+
+/* ---------- 轻量回复框（QuickReply） ---------- */
+.quick-reply {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px;
+  background: var(--surface);
+  border: 2px solid var(--line);
+  border-radius: 4px;
+}
+.quick-reply:focus-within { border-color: var(--ink); }
+.quick-reply.dragging { border-style: dashed; border-color: var(--l2); background: color-mix(in srgb, var(--l2) 6%, var(--surface)); }
+.quick-reply-area {
+  display: block;
+  width: 100%;
+  min-height: 96px;
+  max-height: 320px;
+  padding: 10px 12px;
+  border: 1px solid var(--input-border, var(--line));
+  border-radius: 4px;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--cjk);
+  font-size: 15px;
+  line-height: 1.7;
+  resize: none;
+  overflow-y: auto;
+}
+.quick-reply-area::placeholder { color: var(--muted); opacity: 1; }
+.quick-reply-area:focus {
+  outline: none;
+  border-color: var(--ink);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--focus) 30%, transparent);
+}
+.quick-reply-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; }
+.quick-reply-hint { font-size: 12px; font-weight: 600; line-height: 1.4; }
+.quick-reply-foot .msg-error, .quick-reply-foot .msg-ok { font-size: 13px; line-height: 1.4; }
+.quick-reply-foot > .muted { font-size: 12px; line-height: 1.4; }
+.quick-reply-actions { margin-left: auto; display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
+.quick-reply-uploading { display: inline-flex; align-items: center; gap: 6px; color: var(--muted); font-size: 12px; font-weight: 700; }
+.quick-reply-full {
+  display: inline-flex;
+  align-items: center;
+  height: 32px;
+  padding: 0 6px;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 700;
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, var(--muted) 55%, transparent);
+  text-underline-offset: 3px;
+}
+.quick-reply-full:hover { color: var(--ink); background: var(--tint); }
+.btn.quick-reply-send { padding: 0 16px; }
+.quick-reply-note { margin: 0; }
+.reply-box > .quick-reply-note { margin-bottom: 8px; }
+.post-tools .quick-reply { margin-top: 2px; }
+
+/* ---------- 红心点赞按钮 ---------- */
+.like-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 34px;
+  min-width: 60px;
+  padding: 0 12px;
+  border: 1.5px solid var(--l1);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--l1) 8%, var(--surface));
+  color: var(--l1);
+  font-size: 13px;
+  font-weight: 800;
+  line-height: 1;
+  white-space: nowrap;
+}
+.like-btn svg { display: block; flex: none; }
+.like-btn .like-label { color: var(--ink); font-variant-numeric: tabular-nums; line-height: 1; }
+.like-btn:not(:disabled):hover { border-color: var(--l1); background: color-mix(in srgb, var(--l1) 15%, var(--surface)); }
+.like-btn.on { background: var(--l1); border-color: var(--l1); color: var(--on-l); }
+.like-btn.on .like-label { color: var(--on-l); }
+.like-btn.on:not(:disabled):hover {
+  background: color-mix(in srgb, var(--l1) 86%, var(--ink));
+  border-color: color-mix(in srgb, var(--l1) 86%, var(--ink));
+}
+.like-btn:disabled { opacity: .55; cursor: not-allowed; }
+
+/* ---------- 动效（只在用户没有要求减少动画时启用） ---------- */
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes ac-like-pop { 0% { transform: scale(1); } 45% { transform: scale(1.32); } 100% { transform: scale(1); } }
+  .like-btn { transition: background .15s, color .15s, border-color .15s, transform .08s; }
+  .like-btn:not(:disabled):active { transform: scale(.95); }
+  .like-btn.on svg { animation: ac-like-pop .34s ease-out; }
+  .quick-reply { transition: border-color .15s, background .15s; }
+  .quick-reply-full { transition: color .15s, background .15s; }
+}
+
+/* ---------- 触屏与手机 ---------- */
+@media (pointer: coarse), (max-width: 760px) {
+  .like-btn { height: 44px; min-width: 64px; }
+  .quick-reply-full { height: 44px; }
+}
+@media (max-width: 760px) {
+  .quick-reply { padding: 10px; }
+  .quick-reply-area { font-size: 16px; }
+}

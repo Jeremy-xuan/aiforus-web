@@ -108,3 +108,15 @@
 - **首页新增「最近使用」**：把工作台里最近打开的页面/功能（模块里的刻线待办、流式日历、公共广场、新建 DDL 等）显示在首页，直接接着做；未登录则提示登录。原型用示例数据展示了 4 张最近使用卡片。
 - 通用做法（先由原型验证交互）：主站记录用户从工作台或首页点出去的模块 URL / 页面标签，存到当前用户（先用本地存储模拟，正式可放服务端或模块可选提供 `recent` 接口）；只显示当前用户有权限且模块仍在线的内容；模块下线/字段缺失时该条消失或回退为普通入口。
 - 为给页面增加活力：使用主站既有的线路色（红/蓝/绿/橙/紫）做线色条、最近使用卡片侧条、模块卡渐变和彩色主按钮；保留主站浅底与黑顶栏；悬停有轻微位移和描边反馈，减少动态偏好下关闭。
+
+## 已落地（2026-12-15 夜）
+
+工作台从静态原型变成了主站里的真实页面，并已部署到 https://aiforus.cv/workbench ；侧栏第一项是「工作台」，没有单独的「首页」按钮，回首页点左上角 AI 社团 图标。
+
+- **主站页面**：`web/app/workbench/page.tsx` + `web/app/workbench/workbench.css`。由 `web/lib/workbench.ts` 的 `WORKBENCH_MODULES` 注册表生成模块卡片；当前登记 MERIDIAN（1 号线），以后加模块只加一条数据。
+- **真实摘要**：主站服务端用该模块的 SSO 密钥（`modules.json` 里的 `ddl.aiforus.cv`）对 `forum 用户 id + 时间戳` 做 HMAC-SHA256，调用 `https://ddl.aiforus.cv/api/aiforus/summary`（新增于 MERIDIAN `app.py`，2 分钟时间窗）。返回 `count/headline/items[]/more`；用户没进过模块、签名不对或超时，页面自动退化成普通入口，不阻塞。
+- **最近使用**：`web/components/RecentWorkbench.tsx` 首页最近使用卡片 + `web/components/TrackedLink.tsx` 点击记录。存 `localStorage` 的 `aiforus_recent_workbench_v1:<forum 用户 id>`，按账号分开、只存浏览器本地；记录碰过的模块页面（模块首页或快速入口）。未登录只显示登录提示；没有记录显示空态。
+- **快速入口 / 深链**：MERIDIAN 的快捷入口是 `/?view=todo|cal|plaza`、`/?new=1`；模块端 `app.js` 的 `applyDeepLink()` 在登录后切到对应视图或打开新建弹层。MERIDIAN 的 `/login` 支持 `next=` 安全相对路径，登录后回到原视图。SSO 流程更新在 `app.py` 的 `handle_sso_login / handle_sso_callback`。
+- **首页**：FeedPage 在首页（非分区、第一页、最新）顶部渲染 `<RecentWorkbench userId={user?.id ?? null} />`；侧栏与各页面的 Rail 去掉「首页」，换成「工作台」；顶部 Logo 链接 `/` 且 title=回到首页。
+- **线上验证**：aiforus.cv/workbench 200；首页 200 且含「最近使用」；web 容器 healthy；主站服务端用生产密钥调摘要接口 200（真实返回 `0 件待办` + 6 条待审核，因为线上 DDL 还在待审核队列）。
+- **部署前备份**：服务器 /root/aiforus-web-before-workbench-20261215-2226.tgz；MERIDIAN 之前的前端备份仍保留。工作台构建/部署没有动另一协作者已上线的帖子页、工具和其他容器。

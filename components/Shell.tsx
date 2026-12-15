@@ -5,7 +5,7 @@ import type { SessionUser } from "@/lib/session";
 import SearchHotkey from "./SearchHotkey";
 import ThemeToggle from "./ThemeToggle";
 
-export type NavKey = "home" | "tools" | "publish" | "notifications" | "me" | "none";
+export type NavKey = "home" | "workbench" | "tools" | "publish" | "notifications" | "me" | "none";
 
 interface ShellProps {
   user: SessionUser | null;
@@ -20,7 +20,7 @@ export default function Shell({ user, unread, active, q, children }: ShellProps)
   return (
     <>
       <header className="topbar">
-        <Link href="/" className="brand" aria-label="AI 社团 首页">
+        <Link href="/" className="brand" aria-label="AI 社团 首页" title="回到首页">
           <span className="ring" aria-hidden />
           <b>AI 社团</b>
         </Link>
@@ -50,9 +50,9 @@ export default function Shell({ user, unread, active, q, children }: ShellProps)
       </header>
       <div className="frame">
         <nav className="rail" aria-label="主导航">
-          <Link href="/" aria-current={cur("home")}>
+          <Link href="/workbench" aria-current={cur("workbench")}>
             <span className="ring" aria-hidden />
-            首页
+            工作台
           </Link>
           <Link href="/tools" aria-current={cur("tools")}>
             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" aria-hidden>

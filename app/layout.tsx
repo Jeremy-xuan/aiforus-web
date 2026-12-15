@@ -1,6 +1,9 @@
 import type { Metadata } from "next";
 import "./globals.css";
 import "./loaders.css";
+import "./topic.css";
+import "./reply.css";
+import "./workbench/workbench.css";
 import ArrivalLoader from "@/components/ArrivalLoader";
 import NavHop from "@/components/NavHop";
 import PageReady from "@/components/PageReady";

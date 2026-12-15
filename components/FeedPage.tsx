@@ -6,6 +6,7 @@ import { LINES } from "@/lib/lines";
 import type { TopicSummary } from "@/lib/types";
 import Feed from "./Feed";
 import LineTag from "./LineTag";
+import RecentWorkbench from "./RecentWorkbench";
 import Shell from "./Shell";
 
 interface FeedPageProps {
@@ -97,6 +98,7 @@ export default async function FeedPage({ slug, order, page = 0 }: FeedPageProps)
     <Shell user={user} unread={unread} active="home">
       <div className="cols">
         <section className="col-main" aria-label="动态">
+          {!slug && order === "latest" && page === 0 && <RecentWorkbench userId={user?.id ?? null} />}
           <div className="head-row">
             <h1 className="page-title">{title}</h1>
             <nav className="seg" aria-label="排序">

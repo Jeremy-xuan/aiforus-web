@@ -1,0 +1,119 @@
+/* 帖子页、右栏、左侧导航固定与阅读时间 */
+
+/* ---------- 左侧导航：桌面端固定在顶栏下方，导航项竖向居中 ----------
+   用 fixed 而不是 sticky：sticky 的滚动范围止于 .frame 末尾，滚到页脚时整条栏仍会上移
+   约一个页脚的高度；fixed 才能保证读完整帖都纹丝不动。.frame 补回 80px 左内边距，
+   正文位置和原来一样。只包在 min-width:761px 里，≤760 仍用 globals.css 的底部导航。
+   桌面顶栏高 69px（44px 内容 + 上下 12px 内边距 + 1px 下边框）；搜索框 flex 可收缩，
+   761px 以上顶栏保持一行，不需要额外的“换行后高度”媒体查询。 */
+@media (min-width: 761px) {
+  .frame { padding-left: 80px; }
+  .rail {
+    position: fixed;
+    top: 69px;
+    left: 0;
+    bottom: 0;
+    width: 80px;
+    height: auto;
+    align-self: auto;
+    justify-content: center;
+    justify-content: safe center; /* 视口过矮、导航溢出时仍能滚到顶部，不裁掉首项 */
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    z-index: 10;
+  }
+}
+
+/* ---------- 帖子页右栏：宽屏才显示，窄屏（含平板）完全隐藏 ---------- */
+.col-side.topic-side { display: none; }
+
+@media (min-width: 1081px) {
+  .col-side.topic-side {
+    display: flex;
+    position: sticky;
+    top: 90px; /* 顶栏 69px + 留白 21px */
+    align-self: flex-start;
+    max-height: calc(100vh - 110px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+  }
+}
+
+/* ---------- 本页目录 ---------- */
+.topic-side .topic-toc-list { gap: 7px; }
+.topic-side .topic-toc-list li { min-width: 0; }
+.topic-side .topic-toc-list li > a {
+  display: block;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+  color: var(--ink);
+}
+.topic-side .topic-toc-list li > a:hover { color: var(--l2); text-decoration: underline; text-underline-offset: 3px; }
+.topic-side .topic-toc-list li.topic-toc-sub { padding-left: 14px; }
+.topic-side .topic-toc-list li.topic-toc-sub > a { font-size: 13px; font-weight: 600; color: var(--muted); }
+.topic-side .topic-toc-list li.topic-toc-sub > a:hover { color: var(--ink); }
+
+.topic-side .topic-back-top {
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  line-height: 1.4;
+}
+.topic-side .topic-back-top:hover { color: var(--ink); }
+/* 没有目录时只留一条“回到顶部”，不显示空卡片 */
+.topic-side > .topic-back-top-solo { align-self: flex-start; padding: 0; border: 0; }
+
+/* ---------- 作者卡 ---------- */
+.topic-side .topic-author-link {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+.topic-side .topic-author-avatar { width: 56px; height: 56px; font-size: 24px; }
+.topic-side .topic-author-names { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.topic-side .topic-author-names b { font-size: 16px; line-height: 1.35; overflow-wrap: anywhere; }
+.topic-side .topic-author-names > span { font-size: 12px; font-weight: 700; overflow-wrap: anywhere; }
+.topic-side .topic-author-date { margin: -2px 0 0; font-size: 12px; font-weight: 700; }
+
+.topic-side .topic-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(88px, 1fr)); gap: 8px; margin: 0; }
+.topic-side .topic-stats > div {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  padding: 8px 10px;
+  border-radius: 4px;
+  background: var(--tint);
+}
+.topic-side .topic-stats dt { font-size: 11px; font-weight: 700; line-height: 1.4; color: var(--muted); }
+.topic-side .topic-stats dd { margin: 0; font-family: var(--mono); font-size: 16px; font-weight: 700; line-height: 1.3; color: var(--ink); }
+
+/* ---------- 同分区最新 ---------- */
+.topic-side .topic-latest-list { gap: 10px; }
+.topic-side .topic-latest-list li { min-width: 0; }
+.topic-side .topic-latest-list li > a {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+  color: var(--ink);
+}
+.topic-side .topic-latest-list li > a:hover { color: var(--l2); text-decoration: underline; text-underline-offset: 3px; }
+.topic-side .topic-latest-list li > small { margin-top: 2px; line-height: 1.4; }
+.topic-side .topic-latest-more { align-self: flex-start; }
+
+/* ---------- AI 工具分区的相关入口 ---------- */
+.topic-side .topic-entries-list { gap: 8px; }
+.topic-side .topic-entries-list li > a { display: inline-block; line-height: 1.5; }
+.topic-side .topic-entries-list li > a:hover { color: var(--l2); text-decoration: underline; text-underline-offset: 3px; }
+
+/* ---------- 锚点跳转：给吸顶栏让位 ---------- */
+.topic-main .prose h2,
+.topic-main .prose h3,
+.topic-main .prose .anchor,
+.topic-main .prose .topic-old-anchor { scroll-margin-top: 90px; }

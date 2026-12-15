@@ -42,3 +42,7 @@ python3 -m http.server 8780 --directory public/prototype
 - 首页新增「最近使用」：展示最近打开的模块页面 / 功能（刻线待办、流式日历、公共广场、新建 DDL），点击继续；未登录时显示登录提示。原型里这是示例数据；正式接入时可由主站记录从工作台点出去的访问，或由模块提供最近使用接口。
 - 页面加了线路色条、彩色最近使用卡片、渐变模块卡与悬停反馈；MERIDIAN 按钮用 1 号线红，示例模块用 2 号线蓝。
 - 原型可切换首页 / 工作台：点左侧工作台进入工作台；点左上角 AI 社团 回首页；页脚也有切换按钮（仅原型方便）。
+
+## 已上线
+
+2026-12-15 夜起，主站有真实页面 https://aiforus.cv/workbench（Next.js），首页有真实的「最近使用」；这个静态原型仅留作交互参考。实现见 web/app/workbench/、web/components/RecentWorkbench.tsx、web/lib/workbench.ts；MERIDIAN 提供 `/api/aiforus/summary` 签名接口。
