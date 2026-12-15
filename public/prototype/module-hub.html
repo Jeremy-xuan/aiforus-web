@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>学习台 · 模块入口原型 — AI 社团</title>
+<title>AI 社团 · 工作台融合交互原型</title>
 <style>
 :root {
   --bg:#F6F6F3; --surface:#FFFFFF; --ink:#141414; --muted:#5B5B58; --line:#E0E0DB; --track:#D3D3CD;
@@ -23,17 +23,19 @@
   color-scheme:dark;
 }
 *{box-sizing:border-box}
-html,body{margin:0}
-body{background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:15px;line-height:1.6;-webkit-font-smoothing:antialiased}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);background-image:radial-gradient(620px 260px at 86% -40px,color-mix(in srgb,var(--l5) 9%,transparent),transparent 70%),radial-gradient(540px 240px at 8% -60px,color-mix(in srgb,var(--l1) 8%,transparent),transparent 70%);color:var(--ink);font-family:var(--sans);font-size:15px;line-height:1.6;-webkit-font-smoothing:antialiased}
 a{color:inherit;text-decoration:none}
 button{font:inherit;cursor:pointer}
 :focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.hidden{display:none!important}
 .cjk{font-family:var(--cjk)}
 .muted{color:var(--muted)}
 .small{font-size:12.5px;line-height:1.7}
 .topbar{display:flex;flex-wrap:wrap;align-items:center;gap:12px 24px;padding:12px 24px;background:var(--sign);color:var(--on-sign);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:20}
-.brand{display:inline-flex;align-items:center;gap:10px}
-.ring{display:inline-block;border-radius:50%;border-style:solid}
+.brand{display:inline-flex;align-items:center;gap:10px;background:none;border:0;color:inherit;padding:0;border-radius:3px}
+.brand:hover .ring{transform:scale(1.08)}
+.ring{display:inline-block;border-radius:50%;border-style:solid;transition:transform .15s ease,border-color .15s ease}
 .brand .ring{width:30px;height:30px;border-width:5px;border-color:var(--on-sign)}
 .brand b{font-family:var(--cjk);font-size:18px;font-weight:900}
 .search{flex:1 1 300px;max-width:540px;display:flex;align-items:center;gap:10px;height:42px;padding:0 12px;border:1px solid rgba(255,255,255,.2);border-radius:4px;background:rgba(255,255,255,.08);color:var(--sign-muted)}
@@ -46,8 +48,10 @@ button{font:inherit;cursor:pointer}
 .user-pill{font-size:13px;font-weight:700;padding:5px 12px;border-radius:999px;background:rgba(255,255,255,.14)}
 .frame{display:flex;align-items:stretch;min-height:calc(100vh - 67px)}
 .rail{flex:0 0 80px;padding:16px 8px;display:flex;flex-direction:column;align-items:center;gap:6px;border-right:1px solid var(--line);background:var(--surface)}
-.rail a{position:relative;width:64px;display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 0;border-radius:4px;font-size:12px;color:var(--muted)}
-.rail a[aria-current="page"]{background:var(--tint);color:var(--ink);font-weight:800}
+.rail a,.rail button{position:relative;width:64px;display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 0;border:0;border-radius:4px;background:transparent;font-size:12px;color:var(--muted)}
+.rail a:hover,.rail button:hover{background:var(--tint);color:var(--ink)}
+.rail a[aria-current="page"],.rail button[aria-current="page"]{background:color-mix(in srgb,var(--l5) 12%,var(--tint));color:var(--ink);font-weight:800}
+.rail [aria-current="page"] .ring{border-color:var(--l5)}
 .rail .ring{width:22px;height:22px;border-width:5px;border-color:currentColor}
 .rail .plus span{width:38px;height:30px;border-radius:4px;background:var(--ink);color:var(--bg);display:grid;place-items:center;font-size:20px;line-height:1}
 .main{flex:1;min-width:0;padding:28px 32px 64px}
@@ -58,29 +62,67 @@ button{font:inherit;cursor:pointer}
 .line-no{width:20px;height:20px;border-radius:50%;display:inline-grid;place-items:center;font-size:11px;font-weight:800;font-family:"Inter",sans-serif;flex:none;background:var(--l5);color:var(--on-l)}
 .head-row{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px 16px}
 .page-title{margin:0;font-family:var(--cjk);font-size:38px;font-weight:900;letter-spacing:-.01em;line-height:1.2}
+.metro-bar{display:flex;gap:4px;height:5px;border-radius:4px;overflow:hidden;margin:2px 0 2px}
+.metro-bar span{flex:1;border-radius:2px}
+.metro-bar span:nth-child(1){flex:2}
 .demo-panel{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:10px 12px;border:1px dashed var(--track);border-radius:4px;background:var(--surface)}
 .demo-label{font-family:var(--mono);font-size:11px;letter-spacing:.06em;color:var(--muted)}
 .demo-note{font-size:12px;color:var(--muted);flex:1 1 200px;line-height:1.5}
 .seg{display:flex;padding:3px;border-radius:5px;background:var(--tint)}
 .seg button{height:30px;padding:0 10px;border:0;border-radius:3px;background:transparent;color:var(--muted);font-size:12px;font-weight:700}
 .seg button.active{background:var(--surface);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.12)}
+/* ---- 首页：最近使用 ---- */
+.recent-block{background:var(--surface);border:2px solid var(--line);border-radius:6px;padding:18px 18px 16px;margin-top:2px;position:relative;overflow:hidden}
+.recent-block:before{content:"";position:absolute;left:0;right:0;top:0;height:4px;background:linear-gradient(90deg,var(--l1) 0 20%,var(--l2) 20% 40%,var(--l3) 40% 60%,var(--l4) 60% 80%,var(--l5) 80% 100%)}
+.recent-head{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:8px 16px;margin-bottom:14px}
+.recent-head .kicker{font-size:11px;font-weight:800;letter-spacing:.08em;color:var(--muted)}
+.recent-head h2{margin:2px 0 0;font-family:var(--cjk);font-size:23px;font-weight:900;line-height:1.25}
+.text-link{border:0;background:none;color:var(--muted);font-size:12px;font-weight:700;padding:4px 0}
+.text-link:hover{color:var(--ink);text-decoration:underline;text-underline-offset:3px}
+.recent-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.recent-tile{--accent:var(--ink);position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:3px;min-height:104px;padding:13px 14px 11px 17px;background:var(--surface);border:1px solid var(--line);border-radius:5px;text-align:left;overflow:hidden;transition:transform .16s ease,box-shadow .16s ease,border-color .16s ease,background .16s ease}
+.recent-tile:before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px;background:var(--accent)}
+.recent-tile:hover{transform:translateY(-2px);border-color:var(--accent);box-shadow:0 8px 20px -10px color-mix(in srgb,var(--accent) 60%,transparent);background:color-mix(in srgb,var(--accent) 4%,var(--surface))}
+.recent-tile .tile-top{display:flex;align-items:center;justify-content:space-between;width:100%;gap:8px}
+.tile-line{font-size:10.5px;font-weight:800;letter-spacing:.06em;color:var(--accent)}
+.tile-time{font-size:10.5px;color:var(--muted);white-space:nowrap}
+.tile-name{font-family:var(--cjk);font-size:18px;font-weight:900;line-height:1.35;margin-top:4px}
+.tile-meta{font-size:12px;color:var(--muted);line-height:1.5}
+.tile-go{font-size:11.5px;font-weight:800;color:var(--accent);margin-top:auto;padding-top:6px}
+.recent-add{--accent:var(--l5);border-style:dashed;color:var(--muted);justify-content:center}
+.recent-add .plus{font-size:20px;line-height:1;color:var(--accent);font-weight:400;margin-top:4px}
+.recent-add .tile-name{font-size:16px;color:var(--ink)}
+.recent-add:hover{background:color-mix(in srgb,var(--l5) 5%,var(--surface))}
+.recent-locked{padding:26px 14px;border:1px dashed var(--track);border-radius:4px;text-align:center;color:var(--muted);font-size:13px}
+.recent-locked b{display:block;color:var(--ink);font-size:15px;margin-bottom:2px}
+.section-head{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:8px 16px;margin:10px 0 2px}
+.section-head h2{margin:0;font-family:var(--cjk);font-size:20px;font-weight:900}
+.feed{display:flex;flex-direction:column}
+.feed-item{padding:15px 4px 14px;border-bottom:1px solid var(--line);transition:background .14s ease}
+.feed-item:hover{background:color-mix(in srgb,var(--ink) 3%,transparent)}
+.feed-tag{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:800;letter-spacing:.04em;color:var(--tag)}
+.feed-tag:before{content:"";width:7px;height:7px;border-radius:50%;background:var(--tag)}
+.feed-item h3{margin:4px 0 3px;font-family:var(--cjk);font-size:17px;font-weight:800;line-height:1.45}
+.feed-item p{margin:0;color:var(--muted);font-size:13px;line-height:1.65}
+.feed-meta{margin-top:6px;font-size:11.5px;color:var(--muted)}
+/* ---- 工作台 ---- */
 .module-list{display:flex;flex-direction:column;gap:16px;margin-top:2px}
-.module-row{display:grid;grid-template-columns:minmax(0,1fr) 268px;column-gap:28px;align-items:start;padding:22px 24px 22px 22px;background:var(--surface);border:1px solid var(--line);border-left:6px solid var(--accent);border-radius:4px;transition:border-color .12s}
-.module-row:hover{border-color:var(--ink);border-left-color:var(--accent)}
+.module-row{position:relative;display:grid;grid-template-columns:minmax(0,1fr) 268px;column-gap:28px;align-items:start;padding:22px 24px 22px 22px;background:linear-gradient(135deg,color-mix(in srgb,var(--accent) 7%,var(--surface)),var(--surface) 42%);border:1px solid var(--line);border-left:6px solid var(--accent);border-radius:6px;transition:transform .16s ease,box-shadow .16s ease,border-color .16s ease}
+.module-row:hover{transform:translateY(-2px);border-color:var(--ink);box-shadow:0 12px 26px -16px color-mix(in srgb,var(--accent) 65%,transparent)}
 .module-top{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px}
-.module-top .line-no{background:var(--accent);color:var(--accent-ink)}
+.module-top .line-no{background:var(--accent);color:var(--accent-ink);width:24px;height:24px;font-size:12px}
 .module-kind{font-size:12px;font-weight:800;letter-spacing:.05em;color:var(--muted)}
-.module-status{font-size:11px;font-weight:700;padding:2px 7px;border:1px solid var(--line);border-radius:999px;color:var(--muted)}
-.module-name{margin:10px 0 4px;font-family:var(--cjk);font-size:31px;font-weight:900;letter-spacing:-.01em;line-height:1.25}
+.module-status{font-size:11px;font-weight:800;padding:2px 8px;border-radius:999px;color:var(--accent);background:color-mix(in srgb,var(--accent) 9%,var(--surface));border:1px solid color-mix(in srgb,var(--accent) 32%,var(--line))}
+.module-name{margin:10px 0 4px;font-family:var(--cjk);font-size:32px;font-weight:900;letter-spacing:-.01em;line-height:1.25}
 .module-desc{margin:0;color:var(--muted);font-size:15px;line-height:1.7;font-family:var(--cjk)}
 .module-actions{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;margin-top:18px}
-.btn{display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:0 16px;border-radius:4px;border:2px solid var(--line);background:var(--surface);color:var(--ink);font-size:13px;font-weight:800;line-height:1.2;white-space:nowrap}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:0 16px;border-radius:4px;border:2px solid var(--line);background:var(--surface);color:var(--ink);font-size:13px;font-weight:800;line-height:1.2;white-space:nowrap;transition:transform .15s ease,background .15s ease,border-color .15s ease}
 .btn:hover{border-color:var(--ink)}
-.btn.primary{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-.btn.primary:hover{opacity:.86}
+.btn.primary{background:var(--accent,var(--ink));color:var(--accent-ink,var(--bg));border-color:var(--accent,var(--ink))}
+.btn.primary:hover{filter:brightness(1.06);transform:translateX(2px)}
 .btn.disabled{opacity:.45;cursor:default}
 .module-note{font-size:11.5px;color:var(--muted)}
-.module-summary{background:var(--tint);border-radius:4px;padding:14px 15px 13px;min-width:0}
+.module-summary{background:color-mix(in srgb,var(--accent) 5%,var(--tint));border:1px solid color-mix(in srgb,var(--accent) 15%,var(--line));border-radius:5px;padding:14px 15px 13px;min-width:0}
 .summary-top{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
 .summary-kicker{font-size:11px;font-weight:800;letter-spacing:.06em;color:var(--muted)}
 .summary-count{font-size:11.5px;color:var(--muted);white-space:nowrap}
@@ -95,17 +137,22 @@ button{font:inherit;cursor:pointer}
 .tools-note{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px;margin-top:10px;padding-top:14px;border-top:1px solid var(--line);color:var(--muted);font-size:12.5px}
 .tools-note a{font-weight:800;color:var(--ink)}
 .tools-note a:hover{text-decoration:underline}
-.card{background:var(--surface);border:2px solid var(--line);border-radius:4px;padding:18px 18px 16px}
+.card{background:var(--surface);border:2px solid var(--line);border-radius:6px;padding:18px 18px 16px}
 .card-meta{font-size:11px;font-weight:800;letter-spacing:.05em;color:var(--muted)}
 .rule-card h2{margin:8px 0 10px;font-family:var(--cjk);font-size:20px;font-weight:900;line-height:1.4}
 .steps{margin:0 0 12px;padding:0;list-style:none;display:flex;flex-direction:column;gap:10px;counter-reset:s}
 .steps li{display:grid;grid-template-columns:22px 1fr;gap:8px;font-size:13px;line-height:1.65;color:var(--muted)}
-.steps li:before{counter-increment:s;content:counter(s);width:20px;height:20px;border-radius:50%;display:grid;place-items:center;background:var(--ink);color:var(--bg);font-size:11px;font-weight:800;font-family:"Inter",sans-serif;margin-top:2px}
+.steps li:before{counter-increment:s;content:counter(s);width:20px;height:20px;border-radius:50%;display:grid;place-items:center;background:var(--l5);color:var(--on-l);font-size:11px;font-weight:800;font-family:"Inter",sans-serif;margin-top:2px}
 .steps b{color:var(--ink);font-weight:800}
 .rule-card .btn{width:100%;margin-top:4px}
+.hash-line{display:flex;align-items:center;gap:7px;font-size:11.5px;color:var(--muted);margin-top:10px;padding-top:10px;border-top:1px dashed var(--line);line-height:1.55}
+.hash-line .dot{width:22px;height:22px;border-radius:50%;display:inline-grid;place-items:center;border:4px solid var(--sign);flex:none}
 .footer{padding:16px 24px 26px;text-align:center;color:var(--muted);font-size:11.5px;border-top:1px solid var(--line)}
+.footer button{border:0;background:none;color:var(--muted);font-size:11.5px;text-decoration:underline;text-underline-offset:3px;padding:2px 4px}
+.footer button:hover{color:var(--ink)}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:50;background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:4px;font-size:13px;max-width:calc(100vw - 32px);text-align:center}
 .toast[hidden]{display:none}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}html{scroll-behavior:auto}}
 @media (max-width:900px){
   .module-row{grid-template-columns:minmax(0,1fr) 230px;column-gap:20px}
 }
@@ -116,13 +163,15 @@ button{font:inherit;cursor:pointer}
   .proto-badge{display:none}
   .frame{flex-direction:column}
   .rail{flex:0 0 auto;width:100%;flex-direction:row;justify-content:space-around;border-right:0;border-top:1px solid var(--line);order:2;position:sticky;bottom:0;z-index:20;padding:6px 4px}
-  .rail a{width:auto;min-width:48px;font-size:11px;padding:7px 4px}
+  .rail a,.rail button{width:auto;min-width:48px;font-size:11px;padding:7px 4px}
   .main{padding:20px 16px 44px}
   .cols{flex-direction:column;gap:20px}
   .col-main,.col-side{flex:1 1 auto;width:100%}
   .page-title{font-size:32px}
   .demo-panel{padding:9px 10px}
   .seg button{height:36px;padding:0 9px}
+  .recent-grid{grid-template-columns:1fr}
+  .recent-tile{min-height:88px}
   .module-row{grid-template-columns:minmax(0,1fr);padding:18px 16px 18px 15px;row-gap:14px}
   .module-name{font-size:25px}
   .module-actions{gap:8px}
@@ -133,7 +182,7 @@ button{font:inherit;cursor:pointer}
 </head>
 <body>
 <header class="topbar">
-  <a href="https://aiforus.cv/" class="brand" aria-label="AI 社团 首页"><span class="ring" aria-hidden="true"></span><b>AI 社团</b></a>
+  <button type="button" class="brand" id="brand-home" title="回到首页" aria-label="AI 社团 · 回到首页"><span class="ring" aria-hidden="true"></span><b>AI 社团</b></button>
   <div class="search" role="search">
     <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
     <input type="search" placeholder="搜索帖子、模块和工具" aria-label="搜索">
@@ -147,8 +196,7 @@ button{font:inherit;cursor:pointer}
 
 <div class="frame">
   <nav class="rail" aria-label="主导航">
-    <a href="https://aiforus.cv/"><span class="ring" aria-hidden="true"></span>首页</a>
-    <a href="#" aria-current="page"><span class="ring" aria-hidden="true"></span>学习台</a>
+    <button type="button" id="rail-workbench" aria-current="page"><span class="ring" aria-hidden="true"></span>工作台</button>
     <a href="https://aiforus.cv/tools"><span class="ring" aria-hidden="true"></span>工具</a>
     <a href="https://aiforus.cv/new" class="plus"><span>+</span>发布</a>
     <a href="https://aiforus.cv/notifications"><span class="ring" aria-hidden="true"></span>通知</a>
@@ -157,52 +205,98 @@ button{font:inherit;cursor:pointer}
 
   <main class="main">
     <div class="cols">
-      <section class="col-main" aria-label="学习台入口">
-        <div class="eyebrow"><span class="line-no">5</span> AI 社团 · 大模块</div>
-        <div class="head-row">
-          <h1 class="page-title">学习台</h1>
-          <span class="muted">社团的几个大模块，每个都是一个完整的工作现场。</span>
-        </div>
+      <div class="col-main">
 
-        <div class="demo-panel" aria-label="原型演示控制">
-          <span class="demo-label">演示状态</span>
-          <div class="seg" role="group" aria-label="切换演示状态">
-            <button type="button" data-demo="ready" class="active">已登录 · 有摘要</button>
-            <button type="button" data-demo="anon">未登录</button>
-            <button type="button" data-demo="error">摘要接口失败</button>
+        <!-- 首页 -->
+        <section id="view-home" class="view" aria-label="论坛首页">
+          <div class="eyebrow"><span class="line-no" style="background:var(--l4);color:var(--on-l4)">›</span> 首页 · 社团广场</div>
+          <div class="head-row">
+            <h1 class="page-title">晚上好，林班长</h1>
+            <span class="muted">今晚的事，从上次停下的地方接着做。</span>
           </div>
-          <span class="demo-note" id="demo-note"></span>
-        </div>
 
-        <div class="module-list" id="module-list"></div>
+          <div class="recent-block" aria-label="最近使用">
+            <div class="recent-head">
+              <div><div class="kicker">接着做</div><h2>最近使用</h2></div>
+              <button type="button" class="text-link" id="go-workbench">全部工作台 →</button>
+            </div>
+            <div class="recent-grid" id="recent-grid"></div>
+          </div>
 
-        <div class="tools-note">
-          <span>单点小工具不走这里——它们仍在「工具」目录里，套 <code>ai-club.css</code>，随用随走。</span>
-          <a href="https://aiforus.cv/tools">看工具目录 →</a>
-        </div>
-      </section>
+          <section class="feed" aria-label="社团动态（示例）">
+            <div class="section-head"><h2>社团动态</h2><span class="muted">示例帖子</span></div>
+            <article class="feed-item">
+              <span class="feed-tag" style="--tag:var(--l4)">4 号线 · 软件发布</span>
+              <h3>把你的工具也放上来：新版上架说明</h3>
+              <p>小工具套共用样式；大模块有自己的工作台入口。附完整接入清单。</p>
+              <div class="feed-meta">置顶 · 更新于昨天</div>
+            </article>
+            <article class="feed-item">
+              <span class="feed-tag" style="--tag:var(--l2)">2 号线 · 教程与文章</span>
+              <h3>怎么把一件 DDL 从群里搬到工作台</h3>
+              <p>钉钉群 → 班委审核 → 工作台刻线待办 → 钉钉待办。一篇给新同学的路线图。</p>
+              <div class="feed-meta">@Jeremy · 2 天前</div>
+            </article>
+            <article class="feed-item">
+              <span class="feed-tag" style="--tag:var(--l3)">3 号线 · 讨论</span>
+              <h3>工作台里的「最近使用」应该记住什么？</h3>
+              <p>有人想只看刻线待办和日历，有人连新建都算。来聊聊你希望首页先出现哪几件事。</p>
+              <div class="feed-meta">@同学 · 3 天前</div>
+            </article>
+          </section>
+        </section>
+
+        <!-- 工作台 -->
+        <section id="view-workbench" class="view hidden" aria-label="工作台">
+          <div class="eyebrow"><span class="line-no">5</span> AI 社团 · 大模块</div>
+          <div class="head-row">
+            <h1 class="page-title">工作台</h1>
+            <span class="muted">社团的几个大模块，每个都是一个完整的工作现场。</span>
+          </div>
+          <div class="metro-bar" aria-hidden="true"><span style="background:var(--l1)"></span><span style="background:var(--l2)"></span><span style="background:var(--l3)"></span><span style="background:var(--l4)"></span><span style="background:var(--l5)"></span></div>
+
+          <div class="demo-panel" aria-label="原型演示控制">
+            <span class="demo-label">演示状态</span>
+            <div class="seg" role="group" aria-label="切换演示状态">
+              <button type="button" data-demo="ready" class="active">已登录 · 有摘要</button>
+              <button type="button" data-demo="anon">未登录</button>
+              <button type="button" data-demo="error">摘要接口失败</button>
+            </div>
+            <span class="demo-note" id="demo-note"></span>
+          </div>
+
+          <div class="module-list" id="module-list"></div>
+
+          <div class="tools-note">
+            <span>单点小工具不走这里——它们仍在「工具」目录里，套 <code>ai-club.css</code>，随用随走。</span>
+            <a href="https://aiforus.cv/tools">看工具目录 →</a>
+          </div>
+        </section>
+
+      </div>
 
       <aside class="col-side">
         <div class="card rule-card">
           <div class="card-meta">这套交互的通用规则</div>
           <h2>论坛只负责“引路”，模块负责“干活”。</h2>
           <ol class="steps">
-            <li><span><b>卡片由论坛画。</b>模块只给只读摘要：标题、截止、一句说明，最多 3 条。没有 HTML，也没有 iframe。</span></li>
+            <li><span><b>工作台里的卡片由论坛画。</b>模块只给只读摘要：标题、截止、一句说明，最多 3 条。没有 HTML，也没有 iframe。</span></li>
             <li><span><b>点进去是完整页面。</b>保留模块自己的导航、设计和交互；不在论坛里长出第二层顶栏。</span></li>
             <li><span><b>模块顶上一条薄换乘条。</b>回论坛的路只有一条，不抢模块自己的顶栏。</span></li>
           </ol>
           <p class="muted small">以后再来一个类似 MERIDIAN 的模块，只需在注册表加一条：名字、一句介绍、线路色、入口地址、摘要接口。接口挂了或还没做，就退化成普通入口。</p>
-          <a class="btn" href="https://github.com/Jeremy-xuan/aiforus-web">看主站源码</a>
+          <div class="hash-line"><span class="dot" aria-hidden="true"></span><span><b style="color:var(--ink)">回首页：</b>点左上角 AI 社团 图标。侧栏不再重复放“首页”，第一项是工作台。</span></div>
+          <a class="btn" href="https://github.com/Jeremy-xuan/aiforus-web" style="margin-top:12px">看主站源码</a>
         </div>
         <div class="card">
           <div class="card-meta">这是原型</div>
-          <p class="muted small" style="margin:8px 0 0">页面上的“下一件”和件数是示例数据，用来展示登录 / 未登录 / 摘要失败三种状态，不是你的真实账号信息。原型只演示主站这一侧；模块那一侧的换乘条已经在新版 MERIDIAN 顶部。</p>
+          <p class="muted small" style="margin:8px 0 0">首页的“最近使用”、下一件和件数都是示例数据，用来展示布局和不同状态；不是你的真实账号记录。这里只演示主站一侧；模块里的换乘条已经在新版 MERIDIAN 顶部。</p>
         </div>
       </aside>
     </div>
   </main>
 </div>
-<footer class="footer">AI 社团 · 学习台融合交互原型 · 示例数据</footer>
+<footer class="footer">AI 社团 · 工作台融合交互原型 · 示例数据 · <button type="button" id="footer-toggle">切换首页 / 工作台</button></footer>
 <div class="toast" id="toast" hidden role="status"></div>
 
 <script>
@@ -213,7 +307,7 @@ var MODULES = [
     lineLabel: "1 号线",
     color: "var(--l1)",
     colorInk: "var(--on-l)",
-    kind: "大模块 · 学习台",
+    kind: "大模块 · 工作台",
     status: "已上线",
     name: "MERIDIAN",
     desc: "给冠军班整理 DDL、日历和班级进度。每天打开先看“下一件”，再进完整工作台。",
@@ -253,7 +347,15 @@ var MODULES = [
   }
 ];
 
+var RECENT = [
+  { module: "MERIDIAN", page: "刻线待办", meta: "下一件 · 23 小时后", time: "2 小时前", color: "var(--l1)", ink: "var(--on-l)", url: "https://ddl.aiforus.cv/" },
+  { module: "MERIDIAN", page: "流式日历", meta: "12 月的安排", time: "昨天", color: "var(--l4)", ink: "var(--on-l4)", url: "https://ddl.aiforus.cv/" },
+  { module: "MERIDIAN", page: "公共广场", meta: "7 条公共 DDL", time: "周一", color: "var(--l2)", ink: "var(--on-l)", url: "https://ddl.aiforus.cv/" },
+  { module: "MERIDIAN", page: "新建 DDL", meta: "录入任务", time: "上周", color: "var(--l3)", ink: "var(--on-l)", url: "https://ddl.aiforus.cv/" }
+];
+
 var state = "ready";
+var view = "home";
 var notes = {
   ready: "已登录：每张入口卡右侧显示模块返回的只读摘要；点“进入”到模块的完整页面。",
   anon: "未登录：卡片不带个人数据，入口仍然可见；点进去先登录。",
@@ -263,6 +365,7 @@ var list = document.getElementById("module-list");
 var note = document.getElementById("demo-note");
 var pill = document.getElementById("user-pill");
 var toastEl = document.getElementById("toast");
+var recentGrid = document.getElementById("recent-grid");
 var toastTimer = null;
 
 function showToast(text) {
@@ -297,7 +400,7 @@ function actionHtml(m) {
   return '<button type="button" class="btn primary" data-example="' + m.id + '">' + m.actionLabel + '</button>';
 }
 
-function render() {
+function renderModules() {
   note.textContent = notes[state];
   pill.textContent = state === "anon" ? "未登录" : "林班长";
   list.innerHTML = MODULES.map(function (m) {
@@ -313,6 +416,41 @@ function render() {
   }).join("");
 }
 
+function renderRecent() {
+  if (state === "anon") {
+    recentGrid.innerHTML = '<div class="recent-locked" style="grid-column:1/-1"><b>登录后，这里会记得你刚用过什么</b>最近打开的模块页面和功能会出现在这里，点一下直接接着做。</div>';
+    return;
+  }
+  recentGrid.innerHTML = RECENT.map(function (r) {
+    return '<a class="recent-tile" style="--accent:' + r.color + ';--accent-ink:' + r.ink + '" href="' + r.url + '">' +
+      '<span class="tile-top"><span class="tile-line">' + r.module + '</span><span class="tile-time">' + r.time + '</span></span>' +
+      '<span class="tile-name">' + r.page + '</span>' +
+      '<span class="tile-meta">' + r.meta + '</span>' +
+      '<span class="tile-go">继续 →</span>' +
+    '</a>';
+  }).join("");
+}
+
+function render() {
+  renderModules();
+  renderRecent();
+}
+
+function setView(next) {
+  view = next;
+  document.getElementById("view-home").classList.toggle("hidden", view !== "home");
+  document.getElementById("view-workbench").classList.toggle("hidden", view !== "workbench");
+  var railBtn = document.getElementById("rail-workbench");
+  if (view === "workbench") railBtn.setAttribute("aria-current", "page");
+  else railBtn.removeAttribute("aria-current");
+  window.scrollTo(0, 0);
+}
+
+document.getElementById("brand-home").addEventListener("click", function () { setView("home"); });
+document.getElementById("rail-workbench").addEventListener("click", function () { setView("workbench"); });
+document.getElementById("go-workbench").addEventListener("click", function () { setView("workbench"); });
+document.getElementById("footer-toggle").addEventListener("click", function () { setView(view === "home" ? "workbench" : "home"); });
+
 document.querySelectorAll("[data-demo]").forEach(function (btn) {
   btn.addEventListener("click", function () {
     state = btn.getAttribute("data-demo");
@@ -323,7 +461,7 @@ document.querySelectorAll("[data-demo]").forEach(function (btn) {
 
 list.addEventListener("click", function (ev) {
   var btn = ev.target.closest("[data-example]");
-  if (btn) showToast("这是示例模块，没有真实入口；合并时换成你的模块地址即可。");
+  if (btn) showToast("这是示例模块，没有真实入口；换成你的模块地址即可。");
 });
 
 document.getElementById("theme-toggle").addEventListener("click", function () {
@@ -334,6 +472,7 @@ document.getElementById("theme-toggle").addEventListener("click", function () {
 });
 
 render();
+setView("home");
 </script>
 </body>
 </html>
