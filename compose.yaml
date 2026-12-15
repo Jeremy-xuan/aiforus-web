@@ -1,0 +1,20 @@
+name: aiforus-web
+services:
+  web:
+    build: .
+    restart: unless-stopped
+    env_file: .env
+    volumes:
+      - ./modules.json:/app/modules.json:ro  # 社员模块登记表（域名 → 登录密钥），容器内的 node 用户要能读
+    mem_limit: 512m
+    cpus: 1
+    networks: [coolify]
+    labels:
+      traefik.enable: "true"
+      traefik.http.routers.aiforus-web.rule: Host(`aiforus.cv`) || Host(`www.aiforus.cv`)
+      traefik.http.routers.aiforus-web.entrypoints: http
+      traefik.http.routers.aiforus-web.priority: "100"
+      traefik.http.services.aiforus-web.loadbalancer.server.port: "3000"
+networks:
+  coolify:
+    external: true

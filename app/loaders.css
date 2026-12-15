@@ -1,0 +1,86 @@
+/* 加载动画（设计稿 Loading.dc.html：A 五线汇合、B 面包屑变线路、C 去噪成环、D 逐站点亮）
+   全部纯 CSS，不依赖 JS；"减少动态效果"时直接显示终点状态。 */
+
+/* ---------- A 整站加载 · 五线汇合 ---------- */
+.ld-site { position: fixed; inset: 0; z-index: 100; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; background: var(--sign); color: var(--on-sign); pointer-events: none; opacity: 0; animation: ld-appear .2s ease-out .4s forwards, ld-hide .01s linear 8s forwards; }
+@keyframes ld-hide { to { opacity: 0; visibility: hidden; pointer-events: none; } }
+.ld-site.now { animation-delay: 0s, 8s; }
+.ld-site svg { width: min(100%, 1000px); height: auto; max-height: 60vh; }
+@keyframes ld-appear { to { opacity: 1; } }
+.ld-line { fill: none; stroke-width: 8; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1 1; stroke-dashoffset: 1; animation: ld-draw 3.4s cubic-bezier(.65,0,.35,1) infinite; }
+.ld-line--2 { animation-delay: .12s; } .ld-line--3 { animation-delay: .24s; } .ld-line--4 { animation-delay: .36s; } .ld-line--5 { animation-delay: .48s; }
+@keyframes ld-draw { 0% { stroke-dashoffset: 1; opacity: 1; } 38% { stroke-dashoffset: 0; opacity: 1; } 84% { stroke-dashoffset: 0; opacity: 1; } 100% { stroke-dashoffset: 0; opacity: 0; } }
+.ld-stop { fill: var(--sign); stroke: #FFFFFF; stroke-width: 4; opacity: 0; animation: ld-stop 3.4s ease-out infinite; }
+@keyframes ld-stop { 0%, 22% { opacity: 0; } 30%, 84% { opacity: 1; } 100% { opacity: 0; } }
+.ld-ring { transform-box: fill-box; transform-origin: center; animation: ld-ring 3.4s cubic-bezier(.34,1.56,.64,1) infinite; }
+@keyframes ld-ring { 0%, 30% { transform: scale(.6); opacity: .35; } 44% { transform: scale(1.12); opacity: 1; } 52%, 84% { transform: scale(1); opacity: 1; } 100% { transform: scale(1); opacity: 0; } }
+.ld-wave { fill: none; stroke: #FFFFFF; stroke-width: 3; transform-box: fill-box; transform-origin: center; opacity: 0; animation: ld-wave 3.4s ease-out infinite; }
+@keyframes ld-wave { 0%, 42% { transform: scale(1); opacity: 0; } 44% { opacity: .6; } 76%, 100% { transform: scale(3.2); opacity: 0; } }
+.ld-word { display: flex; flex-direction: column; align-items: center; gap: 6px; margin-top: -40px; animation: ld-word 3.4s ease-out infinite; }
+.ld-word b { font-family: var(--cjk); font-size: 28px; font-weight: 900; }
+.ld-word span { font-family: var(--mono); font-size: 12px; color: var(--sign-muted); }
+@keyframes ld-word { 0%, 40% { opacity: 0; transform: translateY(6px); } 52%, 84% { opacity: 1; transform: none; } 100% { opacity: 0; } }
+
+/* ---------- B 页面切换 · 面包屑变线路（显示在顶栏下沿） ---------- */
+.ld-hop { position: fixed; left: 0; right: 0; top: 0; z-index: 30; display: flex; align-items: center; gap: 12px; min-height: 69px; padding: 0 16px; background: var(--sign); color: #FFFFFF; pointer-events: none; box-shadow: 0 6px 18px rgba(0,0,0,.18); animation: ld-hop-in .15s ease-out both; }
+@keyframes ld-hop-in { from { transform: translateY(-100%); } to { transform: none; } }
+.ld-hop .ring { width: 22px; height: 22px; border: 4px solid #FFFFFF; border-radius: 50%; flex: none; }
+.ld-hop-from { font-family: var(--cjk); font-size: 15px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; flex: 0 1 auto; animation: ld-from .9s ease-out forwards; }
+@keyframes ld-from { 0%, 10% { opacity: 1; } 40%, 100% { opacity: .45; } }
+.ld-hop-origin { flex: none; width: 12px; height: 12px; border-radius: 50%; background: #FFFFFF; }
+.ld-hop-track { position: relative; flex: 1 1 120px; min-width: 40px; max-width: 280px; height: 20px; }
+.ld-hop-track::before { content: ""; position: absolute; left: 0; right: 0; top: 8px; height: 4px; border-radius: 2px; background: rgba(255,255,255,.2); }
+.ld-hop-fill { position: absolute; left: 0; top: 8px; height: 4px; border-radius: 2px; animation: ld-hopfill .9s cubic-bezier(.65,0,.35,1) forwards; }
+@keyframes ld-hopfill { 0%, 8% { width: 0; } 62%, 100% { width: 100%; } }
+.ld-hop-train { position: absolute; top: 5px; left: 0; width: 18px; height: 10px; border-radius: 5px; background: #FFFFFF; animation: ld-hop .9s cubic-bezier(.65,0,.35,1) forwards; }
+@keyframes ld-hop { 0%, 8% { left: 0; } 62%, 100% { left: calc(100% - 18px); } }
+.ld-hop-dest { flex: none; width: 14px; height: 14px; border-radius: 50%; border: 3px solid currentColor; animation: ld-dest .9s ease-out forwards; }
+@keyframes ld-dest { 0%, 60% { background: var(--sign); } 66%, 100% { background: currentColor; } }
+.ld-hop-name { font-family: var(--cjk); font-size: 15px; font-weight: 900; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; flex: 0 1 auto; color: #FFFFFF; animation: ld-name .9s ease-out forwards; }
+@keyframes ld-name { 0%, 58% { opacity: .45; } 68%, 100% { opacity: 1; } }
+
+/* ---------- C AI 在干活 · 去噪成环 ---------- */
+.ld-denoise { position: relative; display: inline-block; flex: none; }
+.ld-dot { position: absolute; border-radius: 50%; opacity: .3; animation: ld-dif 3.2s cubic-bezier(.65,0,.35,1) infinite; }
+@keyframes ld-dif { 45%, 85% { transform: translate(0, 0); opacity: 1; } }
+.ld-noise { position: absolute; border-radius: 50%; background: var(--muted); animation: ld-noise 3.2s ease-in-out infinite; }
+@keyframes ld-noise { 0%, 15% { opacity: .55; } 45%, 85% { opacity: 0; } 100% { opacity: .55; } }
+
+/* ---------- D 信息流 · 逐站点亮 ---------- */
+.ld-feed { position: relative; display: flex; flex-direction: column; gap: 18px; padding-left: 44px; min-height: 60vh; }
+.ld-feed::before { content: ""; position: absolute; left: 14px; top: 12px; bottom: 0; width: 4px; border-radius: 2px; background: var(--track); }
+.ld-track-draw { position: absolute; left: 14px; top: 12px; bottom: 0; width: 4px; border-radius: 2px; transform-origin: top; animation: ld-grow 2.4s cubic-bezier(.65,0,.35,1) infinite; }
+@keyframes ld-grow { 0% { transform: scaleY(0); } 60%, 100% { transform: scaleY(1); } }
+.ld-feed-item { position: relative; }
+.ld-st { position: absolute; left: -37px; top: 26px; width: 18px; height: 18px; border-radius: 50%; border: 5px solid currentColor; background: var(--surface); animation: ld-st 2.4s ease-out infinite; }
+.ld-st--2 { animation-delay: .45s; } .ld-st--3 { animation-delay: .9s; }
+@keyframes ld-st { 0%, 8% { background: var(--surface); transform: scale(1); } 18% { transform: scale(1.25); } 28%, 100% { background: currentColor; transform: scale(1); } }
+.ld-card { display: flex; flex-direction: column; gap: 12px; padding: 20px; min-height: 130px; background: var(--surface); border: 2px solid var(--line); border-radius: 4px; }
+@media (max-width: 760px) { .ld-feed { padding-left: 36px; } .ld-feed::before, .ld-track-draw { left: 10px; } .ld-st { left: -35px; } .ld-card { padding: 16px; } }
+.ld-card .skeleton { height: 14px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .ld-site { animation: ld-appear .01s linear .4s forwards, ld-hide .01s linear 8s forwards; }
+  .ld-site.now { animation-delay: 0s, 8s; }
+  .ld-line { animation: none; stroke-dashoffset: 0; }
+  .ld-stop, .ld-ring, .ld-word { animation: none; opacity: 1; transform: none; }
+  .ld-wave, .ld-track-draw, .ld-st { animation: none; }
+  .ld-hop, .ld-hop-train, .ld-hop-fill, .ld-hop-name, .ld-hop-from, .ld-hop-dest { animation: none; }
+  .ld-hop-train { left: calc(100% - 18px); } .ld-hop-fill { width: 100%; } .ld-hop-dest { background: currentColor; }
+  .ld-dot { animation: none; transform: none !important; opacity: 1; }
+  .ld-noise { animation: none; opacity: 0; }
+}
+
+/* 加载页外框：和顶栏同高的黑条，避免切页时顶栏消失 */
+.loading-bar { display: flex; align-items: center; gap: 10px; height: 69px; padding: 0 24px; background: var(--sign); color: var(--on-sign); }
+.loading-bar .ring { width: 32px; height: 32px; border: 5px solid var(--on-sign); border-radius: 50%; }
+.loading-bar b { font-family: var(--cjk); font-size: 18px; font-weight: 900; }
+@media (max-width: 760px) { .ld-hop { min-height: 61px; } .loading-bar { height: 61px; padding: 0 12px; } .loading-bar .ring { width: 28px; height: 28px; } }
+.inline-loading { display: inline-flex; align-items: center; gap: 6px; }
+.btn .ld-denoise { margin-right: 4px; }
+/* A 只在 html[data-arrive="1"] 时出现（首次打开、登录后跳回） */
+.arrive-only { display: none; }
+html[data-arrive="1"] .arrive-only { display: block; }
+
+/* 信息流加载外壳：还不知道登录状态，先藏起登录入口，免得已登录的人看到"社员登录" */
+.is-loading .login-btn, .is-loading .rail a[href="/login"] { visibility: hidden; }
