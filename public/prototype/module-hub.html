@@ -1,0 +1,339 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>学习台 · 模块入口原型 — AI 社团</title>
+<style>
+:root {
+  --bg:#F6F6F3; --surface:#FFFFFF; --ink:#141414; --muted:#5B5B58; --line:#E0E0DB; --track:#D3D3CD;
+  --sign:#141414; --on-sign:#FFFFFF; --sign-muted:#B5B5AF;
+  --l1:#D42B1E; --l2:#0B67C4; --l3:#00805A; --l4:#F29A00; --l5:#7A3FA0; --on-l:#FFFFFF; --on-l4:#141414;
+  --tint:#F0F0EC; --focus:#0B67C4;
+  --sans:"Inter","PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans SC",system-ui,sans-serif;
+  --cjk:"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans SC",sans-serif;
+  --mono:"JetBrains Mono","SFMono-Regular",Consolas,monospace;
+  color-scheme:light;
+}
+:root[data-theme="dark"] {
+  --bg:#0E0E0E; --surface:#181818; --ink:#EDEDED; --muted:#A3A39E; --line:#2C2C2A; --track:#3A3A37;
+  --sign:#1E1E1C; --on-sign:#FFFFFF; --sign-muted:#A3A39E;
+  --l1:#FF6B5E; --l2:#4DA3FF; --l3:#2FC98A; --l4:#FFB547; --l5:#C08AE6; --on-l:#0E0E0E; --on-l4:#0E0E0E;
+  --tint:#222220; --focus:#FFD33D;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:15px;line-height:1.6;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+button{font:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.cjk{font-family:var(--cjk)}
+.muted{color:var(--muted)}
+.small{font-size:12.5px;line-height:1.7}
+.topbar{display:flex;flex-wrap:wrap;align-items:center;gap:12px 24px;padding:12px 24px;background:var(--sign);color:var(--on-sign);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:20}
+.brand{display:inline-flex;align-items:center;gap:10px}
+.ring{display:inline-block;border-radius:50%;border-style:solid}
+.brand .ring{width:30px;height:30px;border-width:5px;border-color:var(--on-sign)}
+.brand b{font-family:var(--cjk);font-size:18px;font-weight:900}
+.search{flex:1 1 300px;max-width:540px;display:flex;align-items:center;gap:10px;height:42px;padding:0 12px;border:1px solid rgba(255,255,255,.2);border-radius:4px;background:rgba(255,255,255,.08);color:var(--sign-muted)}
+.search input{flex:1;min-width:0;border:0;background:transparent;color:var(--on-sign);font-size:15px;outline:none}
+.search input::placeholder{color:var(--sign-muted)}
+.topbar-end{margin-left:auto;display:flex;align-items:center;gap:8px}
+.proto-badge{font-family:var(--mono);font-size:10px;letter-spacing:.08em;padding:3px 7px;border:1px solid rgba(255,255,255,.3);color:var(--sign-muted);border-radius:2px}
+.topbtn{height:36px;padding:0 12px;border:1px solid rgba(255,255,255,.3);background:transparent;color:var(--on-sign);border-radius:4px;font-size:12.5px}
+.topbtn:hover{background:rgba(255,255,255,.1)}
+.user-pill{font-size:13px;font-weight:700;padding:5px 12px;border-radius:999px;background:rgba(255,255,255,.14)}
+.frame{display:flex;align-items:stretch;min-height:calc(100vh - 67px)}
+.rail{flex:0 0 80px;padding:16px 8px;display:flex;flex-direction:column;align-items:center;gap:6px;border-right:1px solid var(--line);background:var(--surface)}
+.rail a{position:relative;width:64px;display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 0;border-radius:4px;font-size:12px;color:var(--muted)}
+.rail a[aria-current="page"]{background:var(--tint);color:var(--ink);font-weight:800}
+.rail .ring{width:22px;height:22px;border-width:5px;border-color:currentColor}
+.rail .plus span{width:38px;height:30px;border-radius:4px;background:var(--ink);color:var(--bg);display:grid;place-items:center;font-size:20px;line-height:1}
+.main{flex:1;min-width:0;padding:28px 32px 64px}
+.cols{max-width:1140px;margin:0 auto;display:flex;flex-wrap:wrap;align-items:flex-start;gap:32px}
+.col-main{flex:1 1 620px;min-width:0;display:flex;flex-direction:column;gap:16px}
+.col-side{flex:0 1 290px;display:flex;flex-direction:column;gap:16px}
+.eyebrow{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:800;letter-spacing:.06em;color:var(--muted)}
+.line-no{width:20px;height:20px;border-radius:50%;display:inline-grid;place-items:center;font-size:11px;font-weight:800;font-family:"Inter",sans-serif;flex:none;background:var(--l5);color:var(--on-l)}
+.head-row{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px 16px}
+.page-title{margin:0;font-family:var(--cjk);font-size:38px;font-weight:900;letter-spacing:-.01em;line-height:1.2}
+.demo-panel{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:10px 12px;border:1px dashed var(--track);border-radius:4px;background:var(--surface)}
+.demo-label{font-family:var(--mono);font-size:11px;letter-spacing:.06em;color:var(--muted)}
+.demo-note{font-size:12px;color:var(--muted);flex:1 1 200px;line-height:1.5}
+.seg{display:flex;padding:3px;border-radius:5px;background:var(--tint)}
+.seg button{height:30px;padding:0 10px;border:0;border-radius:3px;background:transparent;color:var(--muted);font-size:12px;font-weight:700}
+.seg button.active{background:var(--surface);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.12)}
+.module-list{display:flex;flex-direction:column;gap:16px;margin-top:2px}
+.module-row{display:grid;grid-template-columns:minmax(0,1fr) 268px;column-gap:28px;align-items:start;padding:22px 24px 22px 22px;background:var(--surface);border:1px solid var(--line);border-left:6px solid var(--accent);border-radius:4px;transition:border-color .12s}
+.module-row:hover{border-color:var(--ink);border-left-color:var(--accent)}
+.module-top{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px}
+.module-top .line-no{background:var(--accent);color:var(--accent-ink)}
+.module-kind{font-size:12px;font-weight:800;letter-spacing:.05em;color:var(--muted)}
+.module-status{font-size:11px;font-weight:700;padding:2px 7px;border:1px solid var(--line);border-radius:999px;color:var(--muted)}
+.module-name{margin:10px 0 4px;font-family:var(--cjk);font-size:31px;font-weight:900;letter-spacing:-.01em;line-height:1.25}
+.module-desc{margin:0;color:var(--muted);font-size:15px;line-height:1.7;font-family:var(--cjk)}
+.module-actions{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;margin-top:18px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:0 16px;border-radius:4px;border:2px solid var(--line);background:var(--surface);color:var(--ink);font-size:13px;font-weight:800;line-height:1.2;white-space:nowrap}
+.btn:hover{border-color:var(--ink)}
+.btn.primary{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.btn.primary:hover{opacity:.86}
+.btn.disabled{opacity:.45;cursor:default}
+.module-note{font-size:11.5px;color:var(--muted)}
+.module-summary{background:var(--tint);border-radius:4px;padding:14px 15px 13px;min-width:0}
+.summary-top{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+.summary-kicker{font-size:11px;font-weight:800;letter-spacing:.06em;color:var(--muted)}
+.summary-count{font-size:11.5px;color:var(--muted);white-space:nowrap}
+.summary-headline{font-size:12px;color:var(--muted);margin-top:9px}
+.summary-title{margin-top:3px;font-family:var(--cjk);font-size:14.5px;font-weight:800;line-height:1.5}
+.summary-due{display:flex;flex-wrap:wrap;gap:4px 10px;margin-top:7px;font-size:11.5px;color:var(--muted)}
+.summary-due .remain{color:var(--l1);font-weight:800}
+.summary-more{margin-top:10px;padding-top:9px;border-top:1px solid var(--line);font-size:11.5px;color:var(--muted)}
+.summary-locked{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--muted);min-height:84px}
+.summary-locked .lock{font-size:16px;line-height:1}
+.summary-muted{font-size:12.5px;color:var(--muted);line-height:1.7;min-height:84px;display:flex;align-items:center}
+.tools-note{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px;margin-top:10px;padding-top:14px;border-top:1px solid var(--line);color:var(--muted);font-size:12.5px}
+.tools-note a{font-weight:800;color:var(--ink)}
+.tools-note a:hover{text-decoration:underline}
+.card{background:var(--surface);border:2px solid var(--line);border-radius:4px;padding:18px 18px 16px}
+.card-meta{font-size:11px;font-weight:800;letter-spacing:.05em;color:var(--muted)}
+.rule-card h2{margin:8px 0 10px;font-family:var(--cjk);font-size:20px;font-weight:900;line-height:1.4}
+.steps{margin:0 0 12px;padding:0;list-style:none;display:flex;flex-direction:column;gap:10px;counter-reset:s}
+.steps li{display:grid;grid-template-columns:22px 1fr;gap:8px;font-size:13px;line-height:1.65;color:var(--muted)}
+.steps li:before{counter-increment:s;content:counter(s);width:20px;height:20px;border-radius:50%;display:grid;place-items:center;background:var(--ink);color:var(--bg);font-size:11px;font-weight:800;font-family:"Inter",sans-serif;margin-top:2px}
+.steps b{color:var(--ink);font-weight:800}
+.rule-card .btn{width:100%;margin-top:4px}
+.footer{padding:16px 24px 26px;text-align:center;color:var(--muted);font-size:11.5px;border-top:1px solid var(--line)}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:50;background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:4px;font-size:13px;max-width:calc(100vw - 32px);text-align:center}
+.toast[hidden]{display:none}
+@media (max-width:900px){
+  .module-row{grid-template-columns:minmax(0,1fr) 230px;column-gap:20px}
+}
+@media (max-width:760px){
+  .topbar{padding:10px 14px;gap:8px 12px}
+  .search{display:none}
+  .brand b{font-size:16px}
+  .proto-badge{display:none}
+  .frame{flex-direction:column}
+  .rail{flex:0 0 auto;width:100%;flex-direction:row;justify-content:space-around;border-right:0;border-top:1px solid var(--line);order:2;position:sticky;bottom:0;z-index:20;padding:6px 4px}
+  .rail a{width:auto;min-width:48px;font-size:11px;padding:7px 4px}
+  .main{padding:20px 16px 44px}
+  .cols{flex-direction:column;gap:20px}
+  .col-main,.col-side{flex:1 1 auto;width:100%}
+  .page-title{font-size:32px}
+  .demo-panel{padding:9px 10px}
+  .seg button{height:36px;padding:0 9px}
+  .module-row{grid-template-columns:minmax(0,1fr);padding:18px 16px 18px 15px;row-gap:14px}
+  .module-name{font-size:25px}
+  .module-actions{gap:8px}
+  .module-actions .btn{flex:1 1 150px;min-height:44px}
+  .summary-locked,.summary-muted{min-height:0}
+}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <a href="https://aiforus.cv/" class="brand" aria-label="AI 社团 首页"><span class="ring" aria-hidden="true"></span><b>AI 社团</b></a>
+  <div class="search" role="search">
+    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+    <input type="search" placeholder="搜索帖子、模块和工具" aria-label="搜索">
+  </div>
+  <div class="topbar-end">
+    <span class="proto-badge">PROTOTYPE · 示例数据</span>
+    <button type="button" class="topbtn" id="theme-toggle" aria-label="切换深浅色">夜间</button>
+    <span class="user-pill" id="user-pill">林班长</span>
+  </div>
+</header>
+
+<div class="frame">
+  <nav class="rail" aria-label="主导航">
+    <a href="https://aiforus.cv/"><span class="ring" aria-hidden="true"></span>首页</a>
+    <a href="#" aria-current="page"><span class="ring" aria-hidden="true"></span>学习台</a>
+    <a href="https://aiforus.cv/tools"><span class="ring" aria-hidden="true"></span>工具</a>
+    <a href="https://aiforus.cv/new" class="plus"><span>+</span>发布</a>
+    <a href="https://aiforus.cv/notifications"><span class="ring" aria-hidden="true"></span>通知</a>
+    <a href="https://aiforus.cv/"><span class="ring" aria-hidden="true"></span>我的</a>
+  </nav>
+
+  <main class="main">
+    <div class="cols">
+      <section class="col-main" aria-label="学习台入口">
+        <div class="eyebrow"><span class="line-no">5</span> AI 社团 · 大模块</div>
+        <div class="head-row">
+          <h1 class="page-title">学习台</h1>
+          <span class="muted">社团的几个大模块，每个都是一个完整的工作现场。</span>
+        </div>
+
+        <div class="demo-panel" aria-label="原型演示控制">
+          <span class="demo-label">演示状态</span>
+          <div class="seg" role="group" aria-label="切换演示状态">
+            <button type="button" data-demo="ready" class="active">已登录 · 有摘要</button>
+            <button type="button" data-demo="anon">未登录</button>
+            <button type="button" data-demo="error">摘要接口失败</button>
+          </div>
+          <span class="demo-note" id="demo-note"></span>
+        </div>
+
+        <div class="module-list" id="module-list"></div>
+
+        <div class="tools-note">
+          <span>单点小工具不走这里——它们仍在「工具」目录里，套 <code>ai-club.css</code>，随用随走。</span>
+          <a href="https://aiforus.cv/tools">看工具目录 →</a>
+        </div>
+      </section>
+
+      <aside class="col-side">
+        <div class="card rule-card">
+          <div class="card-meta">这套交互的通用规则</div>
+          <h2>论坛只负责“引路”，模块负责“干活”。</h2>
+          <ol class="steps">
+            <li><span><b>卡片由论坛画。</b>模块只给只读摘要：标题、截止、一句说明，最多 3 条。没有 HTML，也没有 iframe。</span></li>
+            <li><span><b>点进去是完整页面。</b>保留模块自己的导航、设计和交互；不在论坛里长出第二层顶栏。</span></li>
+            <li><span><b>模块顶上一条薄换乘条。</b>回论坛的路只有一条，不抢模块自己的顶栏。</span></li>
+          </ol>
+          <p class="muted small">以后再来一个类似 MERIDIAN 的模块，只需在注册表加一条：名字、一句介绍、线路色、入口地址、摘要接口。接口挂了或还没做，就退化成普通入口。</p>
+          <a class="btn" href="https://github.com/Jeremy-xuan/aiforus-web">看主站源码</a>
+        </div>
+        <div class="card">
+          <div class="card-meta">这是原型</div>
+          <p class="muted small" style="margin:8px 0 0">页面上的“下一件”和件数是示例数据，用来展示登录 / 未登录 / 摘要失败三种状态，不是你的真实账号信息。原型只演示主站这一侧；模块那一侧的换乘条已经在新版 MERIDIAN 顶部。</p>
+        </div>
+      </aside>
+    </div>
+  </main>
+</div>
+<footer class="footer">AI 社团 · 学习台融合交互原型 · 示例数据</footer>
+<div class="toast" id="toast" hidden role="status"></div>
+
+<script>
+var MODULES = [
+  {
+    id: "meridian",
+    line: 1,
+    lineLabel: "1 号线",
+    color: "var(--l1)",
+    colorInk: "var(--on-l)",
+    kind: "大模块 · 学习台",
+    status: "已上线",
+    name: "MERIDIAN",
+    desc: "给冠军班整理 DDL、日历和班级进度。每天打开先看“下一件”，再进完整工作台。",
+    entry: "https://ddl.aiforus.cv/",
+    actionLabel: "进入 MERIDIAN →",
+    summary: {
+      count: "7 件待办",
+      headline: "下一件截止",
+      title: "汇总全班推荐信提交进度并提醒未交同学",
+      meta: "个人 · 全体通用",
+      due: "12/16 周三 20:00",
+      remaining: "还剩 23 小时",
+      more: "另有 2 条待审核 · 本周还有 5 条"
+    }
+  },
+  {
+    id: "sample",
+    line: 2,
+    lineLabel: "2 号线",
+    color: "var(--l2)",
+    colorInk: "var(--on-l)",
+    kind: "大模块 · 示例",
+    status: "示例",
+    name: "示例模块 · 项目台",
+    desc: "第二个占位模块，证明这张卡片不是为 MERIDIAN 写死的。以后每个大模块只要在注册表加一条。",
+    entry: "",
+    actionLabel: "示例入口",
+    summary: {
+      count: "3 个项目",
+      headline: "最近更新",
+      title: "项目周报 — 第 3 周",
+      meta: "项目台 · 示例数据",
+      due: "本周日",
+      remaining: "还剩 4 天",
+      more: "另有 2 条更新"
+    }
+  }
+];
+
+var state = "ready";
+var notes = {
+  ready: "已登录：每张入口卡右侧显示模块返回的只读摘要；点“进入”到模块的完整页面。",
+  anon: "未登录：卡片不带个人数据，入口仍然可见；点进去先登录。",
+  error: "摘要接口超时 / 失败：入口卡退化成普通入口，不阻塞页面。"
+};
+var list = document.getElementById("module-list");
+var note = document.getElementById("demo-note");
+var pill = document.getElementById("user-pill");
+var toastEl = document.getElementById("toast");
+var toastTimer = null;
+
+function showToast(text) {
+  toastEl.textContent = text;
+  toastEl.hidden = false;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function () { toastEl.hidden = true; }, 2600);
+}
+
+function summaryHtml(m) {
+  if (state === "anon") {
+    return '<div class="module-summary summary-locked"><span class="lock" aria-hidden="true">○</span><span>用社团账号登录后，查看你的下一件</span></div>';
+  }
+  if (state === "error" || !m.summary) {
+    return '<div class="module-summary"><div class="summary-muted">暂时拿不到你的摘要。直接进入模块就行，入口不受影响。</div></div>';
+  }
+  var s = m.summary;
+  return '<div class="module-summary">' +
+    '<div class="summary-top"><span class="summary-kicker">我的摘要</span><span class="summary-count">' + s.count + '</span></div>' +
+    '<div class="summary-headline">' + s.headline + '</div>' +
+    '<div class="summary-title">' + s.title + '</div>' +
+    '<div class="summary-due"><span>' + s.meta + '</span><span>' + s.due + '</span><span class="remain">' + s.remaining + '</span></div>' +
+    '<div class="summary-more">' + s.more + '</div>' +
+    '</div>';
+}
+
+function actionHtml(m) {
+  if (m.entry) {
+    var label = state === "anon" ? "登录后进入 " + m.name + " →" : m.actionLabel;
+    return '<a class="btn primary" href="' + m.entry + '">' + label + '</a>';
+  }
+  return '<button type="button" class="btn primary" data-example="' + m.id + '">' + m.actionLabel + '</button>';
+}
+
+function render() {
+  note.textContent = notes[state];
+  pill.textContent = state === "anon" ? "未登录" : "林班长";
+  list.innerHTML = MODULES.map(function (m) {
+    return '<article class="module-row" style="--accent:' + m.color + ';--accent-ink:' + m.colorInk + '">' +
+      '<div class="module-main">' +
+        '<div class="module-top"><span class="line-no">' + m.line + '</span><span class="module-kind">' + m.kind + '</span><span class="module-status">' + m.status + '</span></div>' +
+        '<h2 class="module-name">' + m.name + '</h2>' +
+        '<p class="module-desc">' + m.desc + '</p>' +
+        '<div class="module-actions">' + actionHtml(m) + '<span class="module-note">' + m.lineLabel + ' · 自己的独立页面 · 不嵌入 iframe</span></div>' +
+      '</div>' +
+      summaryHtml(m) +
+    '</article>';
+  }).join("");
+}
+
+document.querySelectorAll("[data-demo]").forEach(function (btn) {
+  btn.addEventListener("click", function () {
+    state = btn.getAttribute("data-demo");
+    document.querySelectorAll("[data-demo]").forEach(function (b) { b.classList.toggle("active", b === btn); });
+    render();
+  });
+});
+
+list.addEventListener("click", function (ev) {
+  var btn = ev.target.closest("[data-example]");
+  if (btn) showToast("这是示例模块，没有真实入口；合并时换成你的模块地址即可。");
+});
+
+document.getElementById("theme-toggle").addEventListener("click", function () {
+  var root = document.documentElement;
+  var dark = root.getAttribute("data-theme") !== "dark";
+  root.setAttribute("data-theme", dark ? "dark" : "light");
+  this.textContent = dark ? "日间" : "夜间";
+});
+
+render();
+</script>
+</body>
+</html>
